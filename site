@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Биология ҰБТ Дайындық & AI</title>
+    <style>
+        /* CSS Дизайн */
+        :root {
+            --primary-color: #10b981;
+            --primary-hover: #059669;
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937;
+            --card-bg: #ffffff;
+            --border-radius: 12px;
+            --ai-color: #8b5cf6; /* AI үшін арнайы күлгін түс */
+            --ai-hover: #7c3aed;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Навигация */
+        header {
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px 20px;
+            flex-wrap: wrap;
+        }
+
+        nav button {
+            background: none;
+            border: 2px solid transparent;
+            color: var(--text-color);
+            padding: 8px 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        nav button:hover, nav button.active-nav {
+            background-color: #ecfdf5;
+            color: var(--primary-color);
+        }
+
+        /* Негізгі контейнер */
+        main {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .section {
+            display: none;
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 {
+            color: var(--primary-hover);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        /* Басты бет элементтері */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+            margin: 0 auto 20px auto;
+        }
+
+        input[type="text"] {
+            padding: 12px 15px;
+            font-size: 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-ai {
+            background-color: var(--ai-color);
+            width: auto;
+            padding: 8px 16px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn-ai:hover {
+            background-color: var(--ai-hover);
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+            margin-top: -10px;
+        }
+
+        /* Тест беті */
+        #variantTitle {
+            text-align: left;
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 10px;
+            color: #4b5563;
+            font-size: 18px;
+        }
+
+        .question-block {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f9fafb;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+            position: relative;
+        }
+
+        .question-block h3 {
+            font-size: 16px;
+            color: var(--text-color);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            margin: 8px 0;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background: #f0fdf4;
+            border-color: var(--primary-color);
+        }
+
+        .option-label input[type="radio"] {
+            margin-right: 12px;
+            transform: scale(1.2);
+            accent-color: var(--primary-color);
+        }
+
+        .ai-explanation-box {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f3e8ff;
+            border: 1px solid #d8b4fe;
+            border-radius: 8px;
+            color: #4c1d95;
+            font-size: 14px;
+            display: none;
+            line-height: 1.5;
+        }
+
+        #resultMessage {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .result-success { background-color: #d1fae5; color: #065f46; }
+
+        /* Мұғалім панелі */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: #f9fafb;
+            color: #4b5563;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: #f9fafb;
+        }
+
+        .btn-danger {
+            background-color: #ef4444;
+            margin-top: 20px;
+        }
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* AI Көмекші Чат */
+        .chat-container {
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            background: white;
+            margin-top: 20px;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background: #f8fafc;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        .message.bot {
+            background-color: white;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .message.user {
+            background-color: var(--ai-color);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 15px;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            gap: 10px;
+        }
+
+        .chat-input-area input {
+            flex-grow: 1;
+            margin: 0;
+            border-color: #cbd5e1;
+        }
+        
+        .chat-input-area input:focus {
+            border-color: var(--ai-color);
+        }
+
+        .chat-input-area button {
+            width: auto;
+            margin: 0;
+            background-color: var(--ai-color);
+        }
+        
+        .chat-input-area button:hover {
+            background-color: var(--ai-hover);
+        }
+
+        .loading-dots:after {
+            content: '.';
+            animation: dots 1.5s steps(5, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { color: rgba(0,0,0,0); text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+            40% { color: #333; text-shadow: .25em 0 0 rgba(0,0,0,0), .5em 0 0 rgba(0,0,0,0);}
+            60% { text-shadow: .25em 0 0 #333, .5em 0 0 rgba(0,0,0,0);}
+            80%, 100% { text-shadow: .25em 0 0 #333, .5em 0 0 #333;}
+        }
+
+        /* Мобильді бейімделу */
+        @media (max-width: 600px) {
+            nav { flex-direction: column; align-items: stretch; }
+            nav button { width: 100%; }
+            .section { padding: 20px 15px; }
+            .chat-container { height: 400px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav id="navMenu">
+            <button onclick="showSection('home', this)" class="active-nav">Басты бет</button>
+            <button onclick="showSection('teacherPanel', this)">Мұғалім панелі</button>
+            <button onclick="showSection('aiAssistant', this)">AI Көмекші ✨</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- БАСТЫ БЕТ -->
+        <section id="home" class="section active">
+            <h1>Биология: ҰБТ-ға дайындық</h1>
+            <p style="text-align: center; margin-bottom: 30px; color: #6b7280;">
+                Біліміңізді тексеріп, ҰБТ-ға дайындалыңыз. Бастау үшін аты-жөніңізді жазыңыз.
+            </p>
+            <div class="input-group">
+                <input type="text" id="studentName" placeholder="Мысалы: Асан Үсенов" autocomplete="off">
+                <p id="nameError" class="error-msg">Өтінеміз, аты-жөніңізді енгізіңіз!</p>
+                <button class="btn-primary" onclick="startTest()">Тестті бастау</button>
+            </div>
+        </section>
+
+        <!-- ТЕСТ БЕТІ -->
+        <section id="testSection" class="section">
+            <h2 id="variantTitle"></h2>
+            <div id="questionsContainer"></div>
+            
+            <button id="finishBtn" class="btn-primary" onclick="finishTest()">Тестті аяқтау</button>
+            
+            <div id="resultMessage"></div>
+            <button id="backHomeBtn" class="btn-primary" style="display:none; margin-top:15px; background-color: #6b7280;" onclick="resetTest()">Басты бетке қайту</button>
+        </section>
+
+        <!-- МҰҒАЛІМ ПАНЕЛІ -->
+        <section id="teacherPanel" class="section">
+            <h2>Оқушылар нәтижесі (Статистика)</h2>
+            <div style="overflow-x: auto;">
+                <table id="resultsTable">
+                    <thead>
+                        <tr>
+                            <th>Оқушы аты-жөні</th>
+                            <th>Орындаған нұсқа</th>
+                            <th>Ұпай</th>
+                            <th>Уақыты</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsBody">
+                        <!-- Нәтижелер осында түседі -->
+                    </tbody>
+                </table>
+            </div>
+            <div style="text-align: right;">
+                <button class="btn-primary btn-danger" style="width: auto;" onclick="clearResults()">Нәтижелерді тазарту</button>
+            </div>
+        </section>
+
+        <!-- AI КӨМЕКШІ БЕТІ -->
+        <section id="aiAssistant" class="section">
+            <h2 style="color: var(--ai-color);">AI Биология Көмекшісі ✨</h2>
+            <p style="text-align: center; color: #4b5563;">
+                Түсінбеген тақырыптарыңыз болса немесе сұрақтарыңыз туындаса, виртуалды мұғалімге қойыңыз.
+            </p>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatBox">
+                    <div class="message bot">
+                        Сәлем! Мен сіздің виртуалды биология мұғаліміңізбін ✨. ҰБТ-ға дайындық бойынша қандай сұрақтарыңыз бар?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Сұрағыңызды осында жазыңыз..." onkeypress="handleChatKeyPress(event)">
+                    <button class="btn-primary btn-ai" style="margin-top:0;" onclick="sendChatMessage()">Жіберу</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // --- GEMINI API ИНТЕГРАЦИЯСЫ ---
+        const apiKey = ""; // API Key provided by execution environment
+        const modelId = "gemini-2.5-flash-preview-09-2025";
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${apiKey}`;
+
+        // API шақыру функциясы (қайталау логикасымен)
+        async function callGeminiAPI(systemInstruction, userText) {
+            const payload = {
+                contents: [{ parts: [{ text: userText }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            let retries = 5;
+            let delay = 1000;
+
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    
+                    const data = await response.json();
+                    return data.candidates?.[0]?.content?.parts?.[0]?.text || "Кешіріңіз, жауап алу мүмкін болмады.";
+                } catch (error) {
+                    if (i === retries - 1) return "Кешіріңіз, желіде ақау пайда болды немесе жүйеге күш түсіп жатыр. Сәлден соң қайталап көріңіз.";
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                }
+            }
+        }
+
+        // --- ДЕРЕКТЕР БАЗАСЫ (Сұрақтар) ---
+        const testData = {
+            "14-нұсқа": [
+                {
+                    question: "Эволюцияның палентологиялық дәлелдемелері:",
+                    options: ["ұрықтың бөлшектенуі", "өтпелі формалар", "аналогиялық мүшелер", "биохимиялық анализдер"],
+                    correct: 1 // "өтпелі формалар"
+                },
+                {
+                    question: "Жүрегі үш қуысы, қарыншасында жартылай перде болатын жануар:",
+                    options: ["сиыр", "бақа", "жылан", "құс"],
+                    correct: 2 // "жылан" 
+                },
+                {
+                    question: "Қуыстық қабынуы:",
+                    options: ["уремия", "нефрит", "гастрит", "цистит"],
+                    correct: 3 // "цистит" 
+                },
+                {
+                    question: "Қанның сұйық бөлігі:",
+                    options: ["гемоглобин", "лимфоцит", "эритроцит", "плазма"],
+                    correct: 3 // "плазма"
+                },
+                {
+                    question: "Фотосинтездеуші және қор жинаушы ұлпа:",
+                    options: ["түзуші", "негізгі", "жабын", "тірек"],
+                    correct: 1 // "негізгі"
+                }
+            ],
+            "16-нұсқа (Мысал)": [
+                {
+                    question: "Жасушаның энергетикалық станциясы:",
+                    options: ["Рибосома", "Митохондрия", "Лизосома", "Гольджи жиынтығы"],
+                    correct: 1
+                },
+                {
+                    question: "Адам қаңқасындағы сүйектердің жалпы саны шамамен:",
+                    options: ["150-ден астам", "200-ден астам", "300-ден астам", "400-ден астам"],
+                    correct: 1
+                }
+            ]
+        };
+
+        // --- ЛОГИКА ---
+        let currentStudent = "";
+        let currentVariant = "";
+        let currentQuestions = [];
+        let isTestFinished = false;
+
+        function showSection(sectionId, btnElement = null) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            if(btnElement) {
+                document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-nav'));
+                btnElement.classList.add('active-nav');
+            } else {
+                document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-nav'));
+                if(sectionId === 'home') document.querySelector('nav button:nth-child(1)').classList.add('active-nav');
+            }
+
+            if (sectionId === 'teacherPanel') loadTeacherPanel();
+        }
+
+        function startTest() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            const errorMsg = document.getElementById('nameError');
+            
+            if (!nameInput) {
+                errorMsg.style.display = 'block';
+                return;
+            }
+            errorMsg.style.display = 'none';
+            
+            currentStudent = nameInput;
+            isTestFinished = false;
+            
+            const variants = Object.keys(testData);
+            currentVariant = variants[Math.floor(Math.random() * variants.length)];
+            currentQuestions = testData[currentVariant];
+            
+            renderQuestions();
+            
+            document.getElementById('finishBtn').style.display = 'block';
+            document.getElementById('backHomeBtn').style.display = 'none';
+            document.getElementById('resultMessage').className = '';
+            document.getElementById('resultMessage').innerHTML = '';
+            
+            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active-nav'));
+            showSection('testSection');
+        }
+
+        function renderQuestions() {
+            document.getElementById('variantTitle').innerText = `Нұсқа: ${currentVariant} | Оқушы: ${currentStudent}`;
+            const container = document.getElementById('questionsContainer');
+            container.innerHTML = "";
+            
+            currentQuestions.forEach((q, index) => {
+                const block = document.createElement('div');
+                block.className = "question-block";
+                block.id = `question_block_${index}`;
+                
+                let html = `<h3 id="qtext_${index}">${index + 1}. ${q.question}</h3>`;
+                
+                q.options.forEach((opt, optIndex) => {
+                    html += `
+                        <label class="option-label" id="label_q${index}_opt${optIndex}">
+                            <input type="radio" name="q${index}" value="${optIndex}">
+                            <span id="q${index}_opttext${optIndex}">${opt}</span>
+                        </label>
+                    `;
+                });
+                
+                // AI Түсіндірме контейнері
+                html += `<div id="ai_explanation_${index}" class="ai-explanation-box"></div>`;
+
+                block.innerHTML = html;
+                container.appendChild(block);
+            });
+        }
+
+        function finishTest() {
+            if (isTestFinished) return;
+
+            let answeredCount = 0;
+            currentQuestions.forEach((q, index) => {
+                if(document.querySelector(`input[name="q${index}"]:checked`)) answeredCount++;
+            });
+
+            if (answeredCount < currentQuestions.length) {
+                const confirmFinish = confirm("Сіз барлық сұрақтарға жауап бермедіңіз. Тестті аяқтай бересіз бе?");
+                if(!confirmFinish) return;
+            }
+
+            let score = 0;
+            
+            currentQuestions.forEach((q, index) => {
+                const selectedInput = document.querySelector(`input[name="q${index}"]:checked`);
+                const correctLabelId = `label_q${index}_opt${q.correct}`;
+                
+                document.getElementById(correctLabelId).style.backgroundColor = '#d1fae5';
+                document.getElementById(correctLabelId).style.borderColor = '#059669';
+
+                if (selectedInput) {
+                    const selectedVal = parseInt(selectedInput.value);
+                    if (selectedVal === q.correct) {
+                        score++;
+                    } else {
+                        const wrongLabelId = `label_q${index}_opt${selectedVal}`;
+                        document.getElementById(wrongLabelId).style.backgroundColor = '#fee2e2';
+                        document.getElementById(wrongLabelId).style.borderColor = '#ef4444';
+                        
+                        // Қате жауаптарға AI түсіндірме батырмасын қосу
+                        const block = document.getElementById(`question_block_${index}`);
+                        const explainBtn = document.createElement('button');
+                        explainBtn.className = "btn-primary btn-ai";
+                        explainBtn.innerHTML = "Түсіндірме алу ✨";
+                        explainBtn.onclick = () => explainWrongAnswer(index, selectedVal, q.correct);
+                        block.appendChild(explainBtn);
+                    }
+                } else {
+                    // Жауап берілмегендерге де түсіндірме батырмасын қосуға болады
+                    const block = document.getElementById(`question_block_${index}`);
+                    const explainBtn = document.createElement('button');
+                    explainBtn.className = "btn-primary btn-ai";
+                    explainBtn.innerHTML = "Дұрыс жауапты түсіндіру ✨";
+                    explainBtn.onclick = () => explainWrongAnswer(index, -1, q.correct);
+                    block.appendChild(explainBtn);
+                }
+                
+                document.querySelectorAll(`input[name="q${index}"]`).forEach(inp => inp.disabled = true);
+            });
+            
+            isTestFinished = true;
+            
+            const resultDiv = document.getElementById('resultMessage');
+            resultDiv.className = 'result-success';
+            resultDiv.innerHTML = `Тест аяқталды! Жалпы ұпайыңыз: <strong>${score} / ${currentQuestions.length}</strong>`;
+            
+            document.getElementById('finishBtn').style.display = 'none';
+            document.getElementById('backHomeBtn').style.display = 'block';
+            
+            saveResult(currentStudent, currentVariant, score, currentQuestions.length);
+        }
+
+        // --- AI ТҮСІНДІРМЕ (Қате жауаптар үшін) ---
+        async function explainWrongAnswer(qIndex, wrongOptIndex, correctOptIndex) {
+            const btn = event.target;
+            const explanationBox = document.getElementById(`ai_explanation_${qIndex}`);
+            const qText = document.getElementById(`qtext_${qIndex}`).innerText.replace(/^\d+\.\s*/, '');
+            const correctText = document.getElementById(`q${qIndex}_opttext${correctOptIndex}`).innerText;
+            
+            let wrongText = "Жауап белгіленбеді";
+            if(wrongOptIndex !== -1) {
+                wrongText = document.getElementById(`q${qIndex}_opttext${wrongOptIndex}`).innerText;
+            }
+
+            // UI жаңарту
+            btn.innerHTML = "Ойланып жатыр... <span class='loading-dots'></span>";
+            btn.disabled = true;
+            explanationBox.style.display = 'block';
+            explanationBox.innerHTML = "<em>AI түсіндірме дайындауда...</em>";
+
+            const sysInstruction = "Сен биология пәні бойынша ҰБТ сарапшысың. Оқушының қатесін түсіндіріп, дұрыс жауаптың неліктен дұрыс екенін қысқа, нақты және оқушыға түсінікті етіп қазақ тілінде түсіндір.";
+            const userPrompt = `Сұрақ: "${qText}".\nОқушының таңдағаны: "${wrongText}".\nДұрыс жауап: "${correctText}".\nНеліктен оқушының таңдауы қате және дұрыс жауап неге осылай болатынын биологиялық тұрғыдан 2-3 сөйлеммен түсіндір.`;
+
+            const aiResponse = await callGeminiAPI(sysInstruction, userPrompt);
+            
+            explanationBox.innerHTML = `<strong>✨ AI Түсіндірме:</strong><br> ${aiResponse.replace(/\n/g, '<br>')}`;
+            btn.style.display = 'none'; // Батырманы жасыру
+        }
+
+        // --- AI ЧАТ-БОТ ЛОГИКАСЫ ---
+        function handleChatKeyPress(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const inputField = document.getElementById('chatInput');
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            const chatBox = document.getElementById('chatBox');
+            
+            // Оқушының хабарламасы
+            chatBox.innerHTML += `<div class="message user">${message}</div>`;
+            inputField.value = '';
+            
+            // "Ойланып жатыр" хабарламасы
+            const loadingId = 'loading_' + Date.now();
+            chatBox.innerHTML += `<div class="message bot" id="${loadingId}">Жауап іздестірілуде <span class="loading-dots"></span></div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+
+            const sysInstruction = "Сен биология пәні бойынша ҰБТ-ға дайындайтын мейірімді, білікті мұғалімсің. Оқушылардың сұрақтарына қазақ тілінде, ҰБТ бағдарламасына сай, қысқа әрі өте түсінікті етіп жауап бер. Терминдерді дұрыс қолдан.";
+            
+            const aiResponse = await callGeminiAPI(sysInstruction, message);
+            
+            // Жауапты шығару
+            document.getElementById(loadingId).remove();
+            
+            // Markdown пішімдеуді (қарапайым қаріптер мен жаңа жолдарды) өңдеу
+            const formattedResponse = aiResponse
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/\n/g, '<br>');
+
+            chatBox.innerHTML += `<div class="message bot">${formattedResponse}</div>`;
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // --- НӘТИЖЕЛЕР ЖӘНЕ БАСҚАЛАР ---
+        function resetTest() {
+            document.getElementById('studentName').value = '';
+            showSection('home');
+        }
+
+        function saveResult(name, variant, score, total) {
+            let results = JSON.parse(localStorage.getItem('biologyTestResults')) || [];
+            const date = new Date();
+            const timeString = `${date.toLocaleDateString()} ${date.getHours()}:${date.getMinutes().toString().padStart(2, '0')}`;
+
+            results.push({ name, variant, score: `${score}/${total}`, time: timeString });
+            localStorage.setItem('biologyTestResults', JSON.stringify(results));
+        }
+
+        function loadTeacherPanel() {
+            const resultsBody = document.getElementById('resultsBody');
+            resultsBody.innerHTML = "";
+            let results = JSON.parse(localStorage.getItem('biologyTestResults')) || [];
+            
+            if (results.length === 0) {
+                resultsBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#6b7280;">Әзірге ешқандай нәтиже жоқ</td></tr>`;
+                return;
+            }
+
+            results.reverse().forEach(res => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${res.name}</strong></td>
+                    <td>${res.variant}</td>
+                    <td><span style="background:#d1fae5; color:#065f46; padding: 2px 8px; border-radius: 10px; font-weight:bold;">${res.score}</span></td>
+                    <td style="font-size: 14px; color: #6b7280;">${res.time}</td>
+                `;
+                resultsBody.appendChild(tr);
+            });
+        }
+
+        function clearResults() {
+            if(confirm("Барлық оқушылардың нәтижесін өшіргіңіз келетініне сенімдісіз бе?")) {
+                localStorage.removeItem('biologyTestResults');
+                loadTeacherPanel();
+            }
+        }
+    </script>
+</body>
+</html>
